@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오탁후의 플리 🤍</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --cream:#F7F3EE; --rose:#C9A09A; --rose-light:#E8D0CD; --charcoal:#2C2824; --muted:#8A7F7A; --track-bg:#EFEBE6; }
+  body { background:var(--cream); color:var(--charcoal); font-family:'Nanum Myeongjo',Georgia,serif; min-height:100vh; }
+  header { padding:60px 24px 32px; max-width:640px; margin:0 auto; }
+  .eyebrow { font-family:'Playfair Display',serif; font-style:italic; font-size:13px; color:var(--rose); letter-spacing:.12em; margin-bottom:16px; }
+  h1 { font-family:'Nanum Myeongjo',serif; font-weight:800; font-size:clamp(2rem,8vw,3.2rem); line-height:1.15; letter-spacing:-.01em; margin-bottom:12px; }
+  .subtitle { font-size:14px; color:var(--muted); line-height:1.7; }
+  .divider { max-width:640px; margin:28px auto; padding:0 24px; display:flex; align-items:center; gap:12px; }
+  .divider-line { flex:1; height:1px; background:var(--rose-light); }
+  .divider-dot { width:5px; height:5px; border-radius:50%; background:var(--rose); }
+  .tracks { max-width:640px; margin:0 auto; padding:0 24px; display:flex; flex-direction:column; gap:2px; }
+  .track { position:relative; background:var(--track-bg); border-radius:4px; padding:18px 20px; display:grid; grid-template-columns:28px 1fr; align-items:center; gap:16px; transition:background .2s; overflow:hidden; }
+  .track:hover { background:var(--rose-light); }
+  .track-num { font-family:'Playfair Display',serif; font-style:italic; font-size:13px; color:var(--rose); text-align:center; }
+  .track-title { font-size:15px; font-weight:700; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .track-artist { font-size:12px; color:var(--muted); }
+  .track-links { position:absolute; right:16px; top:50%; transform:translateY(-50%) translateX(24px); opacity:0; display:flex; gap:6px; transition:opacity .2s,transform .2s; }
+  .track:hover .track-links { opacity:1; transform:translateY(-50%) translateX(0); }
+  .link-btn { display:inline-flex; align-items:center; gap:4px; padding:5px 10px; border-radius:20px; font-size:11px; font-family:'Nanum Myeongjo',serif; font-weight:700; text-decoration:none; white-space:nowrap; }
+  .link-btn:hover { opacity:.8; }
+  .btn-spotify { background:#1DB954; color:#fff; }
+  .btn-youtube { background:#FF0000; color:#fff; }
+  .btn-icon { width:12px; height:12px; fill:currentColor; }
+
+  /* 추천 폼 */
+  .suggest-section { max-width:640px; margin:48px auto 0; padding:0 24px; }
+  .suggest-label { font-family:'Playfair Display',serif; font-style:italic; font-size:13px; color:var(--rose); letter-spacing:.1em; margin-bottom:16px; }
+  .suggest-desc { font-size:14px; color:var(--muted); line-height:1.7; margin-bottom:20px; }
+  .suggest-form { display:flex; flex-direction:column; gap:10px; }
+  .suggest-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .suggest-input { width:100%; padding:13px 16px; background:var(--track-bg); border:1px solid transparent; border-radius:4px; font-family:'Nanum Myeongjo',serif; font-size:14px; color:var(--charcoal); outline:none; transition:border-color .2s; }
+  .suggest-input::placeholder { color:var(--muted); }
+  .suggest-input:focus { border-color:var(--rose); }
+  .suggest-btn { padding:13px 24px; background:var(--rose); color:#fff; border:none; border-radius:4px; font-family:'Nanum Myeongjo',serif; font-size:14px; font-weight:700; cursor:pointer; align-self:flex-start; }
+  .suggest-btn:hover { opacity:.85; }
+  .suggest-thanks { display:none; font-size:14px; color:var(--rose); padding:16px 0; font-style:italic; }
+
+  /* 관리자 트리거 */
+  .admin-trigger { display:block; text-align:center; margin:60px auto 0; font-family:'Playfair Display',serif; font-style:italic; font-size:11px; color:var(--cream); cursor:pointer; user-select:none; padding-bottom:40px; transition:color .3s; }
+  .admin-trigger:hover { color:var(--rose-light); }
+
+  /* 관리자 패널 */
+  .admin-panel { display:none; max-width:640px; margin:0 auto; padding:0 24px 80px; }
+  .admin-login { background:var(--track-bg); border-radius:8px; padding:28px 24px; }
+  .admin-title { font-size:14px; font-weight:700; margin-bottom:16px; color:var(--muted); }
+  .admin-pw-row { display:flex; gap:8px; }
+  .admin-pw-input { flex:1; padding:10px 14px; background:var(--cream); border:1px solid var(--rose-light); border-radius:4px; font-family:'Nanum Myeongjo',serif; font-size:14px; color:var(--charcoal); outline:none; }
+  .admin-pw-input:focus { border-color:var(--rose); }
+  .admin-pw-btn { padding:10px 18px; background:var(--charcoal); color:var(--cream); border:none; border-radius:4px; font-family:'Nanum Myeongjo',serif; font-size:13px; font-weight:700; cursor:pointer; }
+  .admin-pw-btn:hover { opacity:.85; }
+  .admin-error { font-size:12px; color:#c0392b; margin-top:8px; display:none; }
+  .admin-list { display:none; }
+  .admin-list-title { font-size:13px; color:var(--muted); font-style:italic; margin-bottom:16px; }
+  .suggestion-item { background:var(--track-bg); border-radius:4px; padding:14px 18px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+  .suggestion-song { font-size:14px; font-weight:700; margin-bottom:2px; }
+  .suggestion-meta { font-size:11px; color:var(--muted); }
+  .suggestion-delete { background:none; border:none; color:var(--rose); font-size:18px; cursor:pointer; padding:4px 8px; line-height:1; }
+  .admin-empty { font-size:13px; color:var(--muted); font-style:italic; padding:20px 0; text-align:center; }
+
+  footer { text-align:center; padding:0 24px 48px; font-family:'Playfair Display',serif; font-style:italic; font-size:12px; color:var(--rose); letter-spacing:.08em; }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">오탁후의 플리 🤍</p>
+  <h1>지금 이 순간<br>듣고 싶은 노래들</h1>
+  <p class="subtitle">여행지에서, 카페에서, 그리고 옷을 고르는 아침에<br>계속 틀어두게 되는 곡들을 모았어요.</p>
+</header>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<div class="tracks" id="trackList"></div>
+
+<div class="divider" style="margin-top:40px;"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<div class="suggest-section">
+  <p class="suggest-label">recommend a song</p>
+  <p class="suggest-desc">내 취향 알면 곡 추천해줘요 🎵<br>어떤 노래를 들어야 할까요?</p>
+  <div class="suggest-form" id="suggestForm">
+    <div class="suggest-row">
+      <input class="suggest-input" id="inputTitle" placeholder="곡 제목" maxlength="80">
+      <input class="suggest-input" id="inputArtist" placeholder="아티스트" maxlength="60">
+    </div>
+    <input class="suggest-input" id="inputNickname" placeholder="닉네임 (선택)" maxlength="30">
+    <button class="suggest-btn" onclick="submitSuggestion()">추천하기</button>
+  </div>
+  <p class="suggest-thanks" id="suggestThanks">고마워요 🤍 들어볼게요!</p>
+</div>
+
+<div class="admin-trigger" onclick="toggleAdmin()">· · ·</div>
+
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-login" id="adminLogin">
+    <p class="admin-title">관리자 확인</p>
+    <div class="admin-pw-row">
+      <input class="admin-pw-input" type="password" id="adminPw" placeholder="비밀번호" onkeydown="if(event.key==='Enter')checkAdmin()">
+      <button class="admin-pw-btn" onclick="checkAdmin()">확인</button>
+    </div>
+    <p class="admin-error" id="adminError">비밀번호가 맞지 않아요</p>
+  </div>
+  <div class="admin-list" id="adminList">
+    <p class="admin-list-title">받은 곡 추천 목록</p>
+    <div id="suggestionItems"></div>
+  </div>
+</div>
+
+<footer>curated with love 🤍</footer>
+
+<script>
+const tracks = [
+  { title:"Espresso", artist:"Sabrina Carpenter", spotify:"https://open.spotify.com/track/2qSkIjg1o9h3YT9RAgYN75", youtube:"https://www.youtube.com/watch?v=eVli-tstM5E" },
+  { title:"좋아해 좋아해 좋아해", artist:"검정치마", spotify:"https://open.spotify.com/track/1x8YUkWoJFJMRW9DJKRRLV", youtube:"https://www.youtube.com/watch?v=oXRLoiR-vxs" },
+  { title:"Cruel Summer", artist:"Taylor Swift", spotify:"https://open.spotify.com/track/1BxfuPKGuaTgP7aM0Bbdwr", youtube:"https://www.youtube.com/watch?v=ic8j13piAhQ" },
+  { title:"Paris", artist:"The Chainsmokers", spotify:"https://open.spotify.com/track/4YPitRDMOe6RZEa87Ot3GD", youtube:"https://www.youtube.com/watch?v=RM7lw0Ovzq0" },
+  { title:"밤양갱", artist:"비비 (BIBI)", spotify:"https://open.spotify.com/track/3P3vVGFtJVFepZ8glxopMG", youtube:"https://www.youtube.com/watch?v=06I3HRl-mlo" },
+  { title:"Seasons", artist:"Wave to Earth", spotify:"https://open.spotify.com/track/5W3cjX2J3tjhG8zqzqB5Hm", youtube:"https://www.youtube.com/watch?v=VKgBfFaOwlk" },
+  { title:"She Knows", artist:"Ne-Yo", spotify:"https://open.spotify.com/track/2nJCEBGfksBhMCiNjjEdCi", youtube:"https://www.youtube.com/watch?v=I1J6-g21QLQ" },
+  { title:"조각", artist:"수란 (Suran)", spotify:"https://open.spotify.com/track/7BJWFHl3NNnmV63gAGpHkP", youtube:"https://www.youtube.com/watch?v=aPjPuCaQM8k" },
+  { title:"Beautiful Stranger", artist:"Halsey", spotify:"https://open.spotify.com/track/3LkFXB2AUZL8k5M7yGHJpq", youtube:"https://www.youtube.com/watch?v=2CZoZm7bOdk" },
+  { title:"새벽 네 시", artist:"적재", spotify:"https://open.spotify.com/track/7c5Eq7fORUE0DHNLBHNQIB", youtube:"https://www.youtube.com/watch?v=_m5kfhLz-nQ" },
+];
+
+const spIcon = `<svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>`;
+const ytIcon = `<svg class="btn-icon" viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>`;
+
+const list = document.getElementById('trackList');
+tracks.forEach((t,i) => {
+  list.innerHTML += `<div class="track"><span class="track-num">${String(i+1).padStart(2,'0')}</span><div class="track-info"><div class="track-title">${t.title}</div><div class="track-artist">${t.artist}</div></div><div class="track-links"><a class="link-btn btn-spotify" href="${t.spotify}" target="_blank" rel="noopener">${spIcon} Spotify</a><a class="link-btn btn-youtube" href="${t.youtube}" target="_blank" rel="noopener">${ytIcon} YouTube</a></div></div>`;
+});
+
+// 추천 저장
+const KEY = 'otakhu_suggestions';
+function getSugg() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function saveSugg(a) { localStorage.setItem(KEY, JSON.stringify(a)); }
+
+function submitSuggestion() {
+  const title = document.getElementById('inputTitle').value.trim();
+  const artist = document.getElementById('inputArtist').value.trim();
+  const nick = document.getElementById('inputNickname').value.trim();
+  if (!title || !artist) { alert('곡 제목과 아티스트를 입력해줘요 🎵'); return; }
+  const a = getSugg();
+  a.push({ title, artist, nick: nick||'익명', date: new Date().toLocaleDateString('ko-KR') });
+  saveSugg(a);
+  document.getElementById('suggestForm').style.display = 'none';
+  document.getElementById('suggestThanks').style.display = 'block';
+}
+
+// 관리자
+const PW = 'otakhu1234';
+function toggleAdmin() {
+  const p = document.getElementById('adminPanel');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+function checkAdmin() {
+  if (document.getElementById('adminPw').value === PW) {
+    document.getElementById('adminLogin').style.display = 'none';
+    document.getElementById('adminList').style.display = 'block';
+    renderSugg();
+  } else {
+    document.getElementById('adminError').style.display = 'block';
+  }
+}
+function renderSugg() {
+  const a = getSugg();
+  const c = document.getElementById('suggestionItems');
+  if (!a.length) { c.innerHTML = '<p class="admin-empty">아직 추천받은 곡이 없어요</p>'; return; }
+  c.innerHTML = a.map((s,i) => `<div class="suggestion-item"><div><div class="suggestion-song">🎵 ${s.title} — ${s.artist}</div><div class="suggestion-meta">${s.nick} · ${s.date}</div></div><button class="suggestion-delete" onclick="delSugg(${i})">×</button></div>`).join('');
+}
+function delSugg(i) { const a=getSugg(); a.splice(i,1); saveSugg(a); renderSugg(); }
+</script>
+</body>
+</html>
